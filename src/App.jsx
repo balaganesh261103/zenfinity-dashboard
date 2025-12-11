@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { getSummary, getCycles } from "./services/api";
-import CycleDetailsChart from "./CycleDetailsChart";  // <-- NEW IMPORT
+
+// Components
+import CycleDetailsChart from "./CycleDetailsChart";
+import CycleNavigator from "./CycleNavigator";
+import SocTrendChart from "./SocTrendChart";
+import SpeedChart from "./SpeedChart";
+import DistanceTrendChart from "./DistanceTrendChart";
+import VoltageChart from "./VoltageChart";
+import SohTrendChart from "./SohTrendChart";
+import TemperatureTrendChart from "./TemperatureTrendChart";
+import AlertsSafetyPanel from "./AlertsSafetyPanel";
+import ChargingInsights from "./ChargingInsights";
 
 function App() {
   const [summary, setSummary] = useState([]);
   const [cycles, setCycles] = useState([]);
-  const [selectedCycle, setSelectedCycle] = useState(null); // modal
+  const [selectedCycle, setSelectedCycle] = useState(null);
 
-  // ------------ LOAD SUMMARY ------------
+  // ----------- LOAD SUMMARY DATA -----------
   useEffect(() => {
     async function load() {
       const response = await getSummary();
@@ -22,7 +33,7 @@ function App() {
     load();
   }, []);
 
-  // ------------ LOAD CYCLES ------------
+  // ----------- LOAD CYCLES FOR A BATTERY -----------
   async function handleViewCycles(imei) {
     console.log("Loading cycles for IMEI:", imei);
     const result = await getCycles(imei);
@@ -38,7 +49,7 @@ function App() {
     <div style={{ padding: "20px" }}>
       <h1>Zenfinity Dashboard</h1>
 
-      {/* ------------ SUMMARY ------------ */}
+      {/* ----------- SUMMARY SECTION ----------- */}
       <h2>Battery Summary</h2>
       {summary.length === 0 && <p>Loading...</p>}
 
@@ -70,7 +81,7 @@ function App() {
         </div>
       ))}
 
-      {/* ------------ CYCLE HISTORY ------------ */}
+      {/* ----------- CYCLE HISTORY ----------- */}
       <h2>Cycle History</h2>
       {cycles.length === 0 && <p>No cycle data yet.</p>}
 
@@ -102,7 +113,7 @@ function App() {
         </div>
       ))}
 
-      {/* ------------ CYCLE DETAILS MODAL ------------ */}
+      {/* ----------- CYCLE DETAILS MODAL ----------- */}
       {selectedCycle && (
         <div
           style={{
@@ -130,12 +141,36 @@ function App() {
           >
             <h2>Cycle Details</h2>
 
+            {/* ----------- NAVIGATOR ----------- */}
+            <CycleNavigator
+              cycles={cycles}
+              selectedCycle={selectedCycle}
+              onSelect={(c) => setSelectedCycle(c)}
+            />
+
+            {/* ----------- RAW JSON ----------- */}
             <pre style={{ whiteSpace: "pre-wrap" }}>
               {JSON.stringify(selectedCycle, null, 2)}
             </pre>
 
-            {/* ---------- CHARTS HERE ---------- */}
+            {/* ----------- ALERTS & SAFETY ----------- */}
+            <AlertsSafetyPanel cycle={selectedCycle} />
+
+            {/* ----------- CHARGING INSIGHTS ----------- */}
+            <ChargingInsights cycle={selectedCycle} />
+
+            {/* ----------- CYCLE DETAILS CHART ----------- */}
             <CycleDetailsChart cycle={selectedCycle} />
+
+            {/* ----------- LONG TERM ANALYSIS ----------- */}
+            <h2 style={{ marginTop: "30px" }}>📈 Long-Term Analysis (Across All Cycles)</h2>
+
+            <SocTrendChart cycles={cycles} />
+            <SpeedChart cycles={cycles} />
+            <DistanceTrendChart cycles={cycles} />
+            <VoltageChart cycles={cycles} />
+            <SohTrendChart cycles={cycles} />
+            <TemperatureTrendChart cycles={cycles} />
 
             <button
               onClick={() => setSelectedCycle(null)}
